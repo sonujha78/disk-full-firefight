@@ -10,7 +10,7 @@ ERR_FILE="$HOME/ff-lab/fakeapp.err"
 
 start() {
   mkdir -p "$LOG_DIR"
-  nohup bash -c '
+  setsid nohup bash -c '
     exec 3>>"'"$LOG"'"                       # keep log open, like a real app
     LINE="$(date -Is) INFO GET /api/orders 200 $(head -c 400 /dev/zero | tr "\0" "x")"
     while true; do
@@ -26,7 +26,7 @@ start() {
 }
 
 stop() {
-  [ -f "$PID_FILE" ] && kill "$(cat "$PID_FILE")" 2>/dev/null || true
+  [ -f "$PID_FILE" ] && kill -- -"$(cat "$PID_FILE")" 2>/dev/null || true
   rm -f "$PID_FILE"
   echo "[fakeapp] stopped"
 }
